@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResetVector - CS Articles & Tutorials</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bios-bg: #000000;
+            --bios-primary: #00ff41;
+            --bios-secondary: #00aa2e;
+            --bios-accent: #ffaa00;
+            --bios-blue: #5555ff;
+            --bios-border: #00ff41;
+            --bios-shadow: rgba(0, 255, 65, 0.3);
+            --spacing-unit: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', 'Share Tech Mono', monospace;
+            background: var(--bios-bg);
+            color: var(--bios-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* CRT Screen Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1000;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100%); }
+        }
+
+        /* Boot Sequence Animation */
+        .boot-sequence {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bios-bg);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: calc(var(--spacing-unit) * 4);
+            animation: fadeOut 0.5s ease-out 2.5s forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .boot-text {
+            font-size: 14px;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+            opacity: 0;
+            animation: bootLine 0.3s ease-out forwards;
+        }
+
+        .boot-text:nth-child(1) { animation-delay: 0s; }
+        .boot-text:nth-child(2) { animation-delay: 0.3s; }
+        .boot-text:nth-child(3) { animation-delay: 0.6s; }
+        .boot-text:nth-child(4) { animation-delay: 0.9s; }
+        .boot-text:nth-child(5) { animation-delay: 1.2s; }
+        .boot-text:nth-child(6) { animation-delay: 1.5s; }
+
+        @keyframes bootLine {
+            to { opacity: 1; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: calc(var(--spacing-unit) * 3);
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Header / BIOS Header */
+        .bios-header {
+            border: 2px solid var(--bios-border);
+            padding: calc(var(--spacing-unit) * 3);
+            margin-bottom: calc(var(--spacing-unit) * 4);
+            background: linear-gradient(180deg, rgba(0, 255, 65, 0.05) 0%, transparent 100%);
+            box-shadow: 0 0 20px var(--bios-shadow);
+            position: relative;
+        }
+
+        .bios-header::before {
+            content: "";
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--bios-primary), var(--bios-accent), var(--bios-blue), var(--bios-primary));
+            background-size: 300% 300%;
+            animation: borderGlow 3s ease infinite;
+            z-index: -1;
+            opacity: 0.3;
+            filter: blur(8px);
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .site-title {
+            font-size: clamp(24px, 5vw, 48px);
+            font-weight: 700;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--bios-primary);
+        }
+
+        .site-subtitle {
+            font-size: clamp(12px, 2vw, 16px);
+            color: var(--bios-secondary);
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        .domain-info {
+            display: flex;
+            gap: calc(var(--spacing-unit) * 3);
+            flex-wrap: wrap;
+            font-size: 14px;
+            margin-top: calc(var(--spacing-unit) * 2);
+        }
+
+        .domain-item {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit));
+        }
+
+        .domain-item::before {
+            content: ">";
+            color: var(--bios-accent);
+            font-weight: 700;
+        }
+
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            gap: calc(var(--spacing-unit) * 2);
+            flex-wrap: wrap;
+            margin-top: calc(var(--spacing-unit) * 3);
+            padding-top: calc(var(--spacing-unit) * 3);
+            border-top: 1px solid var(--bios-secondary);
+        }
+
+        .nav-item {
+            padding: calc(var(--spacing-unit) * 1.5) calc(var(--spacing-unit) * 3);
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid var(--bios-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .nav-item:hover {
+            background: var(--bios-primary);
+            color: var(--bios-bg);
+            border-color: var(--bios-primary);
+            box-shadow: 0 0 15px var(--bios-shadow);
+            transform: translateY(-2px);
+        }
+
+        /* System Info Panel */
+        .system-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: calc(var(--spacing-unit) * 2);
+            margin-bottom: calc(var(--spacing-unit) * 4);
+        }
+
+        .info-block {
+            border: 1px solid var(--bios-secondary);
+            padding: calc(var(--spacing-unit) * 2);
+            background: rgba(0, 255, 65, 0.03);
+        }
+
+        .info-label {
+            color: var(--bios-accent);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: calc(var(--spacing-unit));
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Articles Section */
+        .section-header {
+            font-size: clamp(18px, 3vw, 28px);
+            margin-bottom: calc(var(--spacing-unit) * 3);
+            padding-bottom: calc(var(--spacing-unit) * 2);
+            border-bottom: 2px solid var(--bios-primary);
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit) * 2);
+            text-shadow: 0 0 8px var(--bios-primary);
+        }
+
+        .section-header::before {
+            content: "█";
+            color: var(--bios-accent);
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: calc(var(--spacing-unit) * 3);
+            margin-bottom: calc(var(--spacing-unit) * 5);
+        }
+
+        .article-card {
+            border: 2px solid var(--bios-secondary);
+            padding: calc(var(--spacing-unit) * 3);
+            background: rgba(0, 170, 46, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .article-card:hover::before {
+            left: 100%;
+        }
+
+        .article-card:hover {
+            border-color: var(--bios-primary);
+            box-shadow: 0 0 20px var(--bios-shadow), inset 0 0 20px rgba(0, 255, 65, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .article-meta {
+            display: flex;
+            gap: calc(var(--spacing-unit) * 2);
+            margin-bottom: calc(var(--spacing-unit) * 2);
+            font-size: 11px;
+            color: var(--bios-secondary);
+        }
+
+        .article-category {
+            padding: calc(var(--spacing-unit) / 2) calc(var(--spacing-unit) * 1.5);
+            background: rgba(255, 170, 0, 0.2);
+            border: 1px solid var(--bios-accent);
+            color: var(--bios-accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .article-date {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit));
+        }
+
+        .article-date::before {
+            content: "◆";
+            color: var(--bios-blue);
+        }
+
+        .article-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: calc(var(--spacing-unit) * 2);
+            color: var(--bios-primary);
+            line-height: 1.4;
+        }
+
+        .article-excerpt {
+            font-size: 14px;
+            color: var(--bios-secondary);
+            margin-bottom: calc(var(--spacing-unit) * 2);
+            line-height: 1.6;
+        }
+
+        .article-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: calc(var(--spacing-unit) * 2);
+            border-top: 1px solid rgba(0, 255, 65, 0.2);
+        }
+
+        .read-more {
+            color: var(--bios-accent);
+            text-decoration: none;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit));
+        }
+
+        .read-more::after {
+            content: "→";
+            transition: transform 0.3s ease;
+        }
+
+        .read-more:hover::after {
+            transform: translateX(4px);
+        }
+
+        .article-stats {
+            display: flex;
+            gap: calc(var(--spacing-unit) * 2);
+            font-size: 11px;
+            color: var(--bios-blue);
+        }
+
+        /* Footer */
+        .bios-footer {
+            border-top: 2px solid var(--bios-border);
+            padding: calc(var(--spacing-unit) * 4) 0;
+            margin-top: calc(var(--spacing-unit) * 6);
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: var(--bios-secondary);
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        .memory-address {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--bios-blue);
+            font-size: 11px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: calc(var(--spacing-unit) * 2);
+            }
+
+            .bios-header {
+                padding: calc(var(--spacing-unit) * 2);
+            }
+
+            .nav-menu {
+                gap: calc(var(--spacing-unit));
+            }
+
+            .nav-item {
+                padding: calc(var(--spacing-unit)) calc(var(--spacing-unit) * 2);
+                font-size: 11px;
+            }
+
+            .articles-grid {
+                grid-template-columns: 1fr;
+                gap: calc(var(--spacing-unit) * 2);
+            }
+
+            .system-info {
+                grid-template-columns: 1fr;
+            }
+
+            .domain-info {
+                flex-direction: column;
+                gap: calc(var(--spacing-unit));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .boot-sequence {
+                padding: calc(var(--spacing-unit) * 2);
+            }
+
+            .boot-text {
+                font-size: 12px;
+            }
+        }
+
+        /* Glowing cursor effect */
+        ::selection {
+            background: var(--bios-primary);
+            color: var(--bios-bg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Boot Sequence -->
+    <div class="boot-sequence">
+        <div class="boot-text">ResetVector BIOS v4.2.0</div>
+        <div class="boot-text">Copyright (C) 2026 ResetVector Systems</div>
+        <div class="boot-text">Initializing knowledge base... [OK]</div>
+        <div class="boot-text">Loading articles database... [OK]</div>
+        <div class="boot-text">Memory Test: 640K OK</div>
+        <div class="boot-text">Press any key to boot from reset-vector.com</div>
+    </div>
+
+    <div class="container">
+        <!-- BIOS Header -->
+        <header class="bios-header">
+            <div class="site-title">RESETVECTOR</div>
+            <div class="site-subtitle">COMPUTER SCIENCE KNOWLEDGE BASE :: ARTICLES | TUTORIALS | CONCEPTS</div>
+            
+            <div class="domain-info">
+                <div class="domain-item">PRIMARY: reset-vector.com</div>
+                <div class="domain-item">ALTERNATE: fff0h.com</div>
+                <div class="domain-item">STATUS: ONLINE</div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item">Articles</div>
+                <div class="nav-item">Tutorials</div>
+                <div class="nav-item">Concepts</div>
+                <div class="nav-item">News</div>
+                <div class="nav-item">About</div>
+            </nav>
+        </header>
+
+        <!-- System Info -->
+        <div class="system-info">
+            <div class="info-block">
+                <div class="info-label">Total Articles</div>
+                <div class="info-value">127 entries</div>
+            </div>
+            <div class="info-block">
+                <div class="info-label">Last Updated</div>
+                <div class="info-value">2026-01-30 14:23:00 UTC</div>
+            </div>
+            <div class="info-block">
+                <div class="info-label">Categories Active</div>
+                <div class="info-value">12 topics indexed</div>
+            </div>
+            <div class="info-block">
+                <div class="info-label">System Status</div>
+                <div class="info-value">All systems operational</div>
+            </div>
+        </div>
+
+        <!-- Articles Section -->
+        <section>
+            <h2 class="section-header">LATEST_ARTICLES</h2>
+            
+            <div class="articles-grid">
+                <!-- Article 1 -->
+                <article class="article-card">
+                    <div class="article-meta">
+                        <span class="article-category">OS DEV</span>
+                        <span class="article-date">2026-01-28</span>
+                    </div>
+                    <h3 class="article-title">Understanding the x86 Reset Vector at 0xFFF0</h3>
+                    <p class="article-excerpt">
+                        Deep dive into the x86 architecture's reset vector, exploring how the CPU bootstraps itself from the magical address 0xFFFF:FFF0 and why this address matters in modern computing.
+                    </p>
+                    <div class="article-footer">
+                        <a href="#" class="read-more">Read Full Article</a>
+                        <div class="article-stats">
+                            <span>12 min read</span>
+                            <span>◆ 248 views</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article 2 -->
+                <article class="article-card">
+                    <div class="article-meta">
+                        <span class="article-category">ALGORITHMS</span>
+                        <span class="article-date">2026-01-26</span>
+                    </div>
+                    <h3 class="article-title">Implementing Lock-Free Data Structures in C++</h3>
+                    <p class="article-excerpt">
+                        Learn how to build thread-safe, high-performance lock-free data structures using atomic operations and memory ordering semantics in modern C++.
+                    </p>
+                    <div class="article-footer">
+                        <a href="#" class="read-more">Read Full Article</a>
+                        <div class="article-stats">
+                            <span>18 min read</span>
+                            <span>◆ 532 views</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article 3 -->
+                <article class="article-card">
+                    <div class="article-meta">
+                        <span class="article-category">NETWORKING</span>
+                        <span class="article-date">2026-01-25</span>
+                    </div>
+                    <h3 class="article-title">TCP Fast Open: Reducing Connection Latency</h3>
+                    <p class="article-excerpt">
+                        An exploration of TCP Fast Open (TFO) extension, how it eliminates one round-trip time from TCP connections, and its real-world performance implications.
+                    </p>
+                    <div class="article-footer">
+                        <a href="#" class="read-more">Read Full Article</a>
+                        <div class="article-stats">
+                            <span>10 min read</span>
+                            <span>◆ 391 views</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article 4 -->
+                <article class="article-card">
+                    <div class="article-meta">
+                        <span class="article-category">COMPILERS</span>
+                        <span class="article-date">2026-01-23</span>
+                    </div>
+                    <h3 class="article-title">Building a Simple Lexer from Scratch</h3>
+                    <p class="article-excerpt">
+                        Step-by-step tutorial on creating a lexical analyzer for a custom programming language. We'll tokenize source code and prepare it for parsing.
+                    </p>
+                    <div class="article-footer">
+                        <a href="#" class="read-more">Read Full Article</a>
+                        <div class="article-stats">
+                            <span>25 min read</span>
+                            <span>◆ 671 views</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article 5 -->
+                <article class="article-card">
+                    <div class="article-meta">
+                        <span class="article-category">SECURITY</span>
+                        <span class="article-date">2026-01-22</span>
+                    </div>
+                    <h3 class="article-title">Row Hammer Attacks: Exploiting DRAM Physics</h3>
+                    <p class="article-excerpt">
+                        Understanding how repeatedly accessing memory rows can flip bits in adjacent rows, creating a powerful attack vector in modern computing systems.
+                    </p>
+                    <div class="article-footer">
+                        <a href="#" class="read-more">Read Full Article</a>
+                        <div class="article-stats">
+                            <span>15 min read</span>
+                            <span>◆ 823 views</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Article 6 -->
+                <article class="article-card">
+                    <div class="article-meta">
+                        <span class="article-category">WEB DEV</span>
+                        <span class="article-date">2026-01-20</span>
+                    </div>
+                    <h3 class="article-title">WebAssembly: Running C++ in the Browser</h3>
+                    <p class="article-excerpt">
+                        Practical guide to compiling C++ code to WebAssembly, integrating it with JavaScript, and achieving near-native performance in web applications.
+                    </p>
+                    <div class="article-footer">
+                        <a href="#" class="read-more">Read Full Article</a>
+                        <div class="article-stats">
+                            <span>20 min read</span>
+                            <span>◆ 1.2K views</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Tutorials Section -->
+        <section>
+            <h2 class="section-header">FEATURED_TUTORIALS</h2>
+            
+            <div class="articles-grid">
+                <!-- Tutorial 1 -->
+                <article class="article-card">
+                    <div class="article-meta">
+                        <span class="article-category">TUTORIAL</span>
+                        <span class="article-date">2026-01-18</span>
+                    </div>
+                    <h3 class="article-title">Writing a Bootloader from Scratch</h3>
+                    <p class="article-excerpt">
+                        Complete tutorial series on creating a minimal bootloader in assembly. Load your kernel, set up protected mode, and bootstrap your OS.
+                    </p>
+                    <div class="article-footer">
+                        <a href="#" class="read-more">Start Tutorial</a>
+                        <div class="article-stats">
+                            <span>5 parts</span>
+                            <span>◆ 2.1K views</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Tutorial 2 -->
+                <article class="article-card">
+                    <div class="article-meta">
+                        <span class="article-category">TUTORIAL</span>
+                        <span class="article-date">2026-01-15</span>
+                    </div>
+                    <h3 class="article-title">Implementing RSA Encryption in Python</h3>
+                    <p class="article-excerpt">
+                        Hands-on tutorial implementing the RSA algorithm from mathematical primitives. Understand modular arithmetic and public-key cryptography.
+                    </p>
+                    <div class="article-footer">
+                        <a href="#" class="read-more">Start Tutorial</a>
+                        <div class="article-stats">
+                            <span>3 parts</span>
+                            <span>◆ 1.5K views</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Tutorial 3 -->
+                <article class="article-card">
+                    <div class="article-meta">
+                        <span class="article-category">TUTORIAL</span>
+                        <span class="article-date">2026-01-12</span>
+                    </div>
+                    <h3 class="article-title">Building a Neural Network Without Libraries</h3>
+                    <p class="article-excerpt">
+                        Implement backpropagation and gradient descent from scratch. No TensorFlow, no PyTorch – just pure mathematics and NumPy arrays.
+                    </p>
+                    <div class="article-footer">
+                        <a href="#" class="read-more">Start Tutorial</a>
+                        <div class="article-stats">
+                            <span>4 parts</span>
+                            <span>◆ 3.4K views</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bios-footer">
+            <div class="footer-text">
+                ResetVector Knowledge Base :: Exploring Computer Science from First Principles
+            </div>
+            <div class="footer-text">
+                Built with passion for low-level computing and software engineering
+            </div>
+            <div class="memory-address">
+                BASE_ADDR: 0xFFF0:0000 :: SEGMENT: CS
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Remove boot sequence on any key press or click
+        document.addEventListener('keydown', function() {
+            const bootSeq = document.querySelector('.boot-sequence');
+            if (bootSeq) {
+                bootSeq.style.animation = 'fadeOut 0.3s ease-out forwards';
+            }
+        }, { once: true });
+
+        // Add click handlers for navigation (dummy)
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                console.log('Navigate to:', this.textContent);
+            });
+        });
+
+        // Add click handlers for articles (dummy)
+        document.querySelectorAll('.article-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (!e.target.classList.contains('read-more')) {
+                    console.log('Open article:', this.querySelector('.article-title').textContent);
+                }
+            });
+        });
+
+        // Prevent default on read-more links
+        document.querySelectorAll('.read-more').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Read more clicked');
+            });
+        });
+    </script>
+</body>
+</html>
